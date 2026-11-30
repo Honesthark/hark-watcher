@@ -429,6 +429,14 @@ def handle_closerev(out):
       for t in trades:
           if t["sym"] == "NVIDIA" and t["label"] == "post-close reversal": t["exp"] = int(p["exp"])
 
+# ---- RSI snap-back event-bet calls, BTC + ETH (user 2026-11-30: send every call, mark late ones with minutes late) ----
+def handle_rsi5():
+  for l in run(["python3", "scripts/rsi5.py"], 60, 1).splitlines():
+      if l.startswith("RSI5 "):
+          try: send(json.loads(l[5:]))
+          except Exception as e: print("rsi5", e)
+
+handle_rsi5()
 handle_closerev(run(["python3", "scripts/nvdaclose.py"], 60, 1))
 handle_signals(run(["python3", "scripts/majors.py"]))
 handle_signals(run(["python3", "scripts/nvda15.py"]))
@@ -518,6 +526,7 @@ if not DRY:
     while time.time() < end or any(t.get("exp") and t["exp"] + 120 > time.time() for t in trades) and time.time() < hard:
         time.sleep(60)
         handle_signals(run(["python3", "scripts/nvda15.py"], 60, 1))
+        handle_rsi5()
         # 2026-11-11 (user): 1h breakout signals arrived ~45 min late because majors.py only ran at job start. Now checked right after each 1h close.
         if time.time() // 3600 != last_major // 3600 and time.time() % 3600 > 45:
             last_major = time.time()
