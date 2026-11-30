@@ -1,8 +1,8 @@
 # EVAA squeeze-fade short (user "add both to the watcher" 2026-11-30 08:02 WAT). EVAA ~12.98 at 08:05 WAT after breaking the 12.02 high to 13.09 (short squeeze, whales selling). Re-levelled: the 05:55 plan (trigger 9.70, SL 12.30) was invalidated at the 07:00 close of 12.94.
 # Breakdown: closed 1h candle closes under 11.40, then short the retest. Entry 11.20-11.40, SL 13.80, TP1 9.70, TP2 8.00.
-# A 1h close above 13.80 before the trigger cancels it (squeeze still running). Expires Wed 2026-12-02 08:00 WAT.
+# A 1h close above 13.80 before the trigger cancels it (squeeze still running). Expires Mon 2026-12-07 08:00 WAT (extended from Wed Dec 2 at the user's request, 2026-11-30 08:07 WAT).
 import json, os, time, urllib.request, datetime as dt
-ST = "state/evaafix.json"; START = 1796022000; EXP = 1796194800
+ST = "state/evaafix.json"; START = 1796022000; EXP = 1796626800
 s = json.load(open(ST)) if os.path.exists(ST) else {"l60": START - 3600, "a": False}
 H = {"User-Agent": "curl/8.5.0"}
 now = int(time.time())
