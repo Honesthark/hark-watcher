@@ -1,8 +1,8 @@
 # FIGHT squeeze-fade short (user "add both to the watcher" 2026-11-30 08:02 WAT). FIGHT ~0.01364 after +225% day (short squeeze, funding +0.20%).
 # Breakdown: closed 1h candle closes under 0.0120, then short the retest. Entry 0.0117-0.0120, SL 0.0170, TP1 0.0095, TP2 0.0080.
-# A 1h close above 0.0170 before the trigger cancels it (squeeze still running). Expires Wed 2026-12-02 08:00 WAT.
+# A 1h close above 0.0170 before the trigger cancels it (squeeze still running). Expires Mon 2026-12-07 08:00 WAT (extended from Wed Dec 2 at the user's request, 2026-11-30 08:07 WAT).
 import json, os, time, urllib.request, datetime as dt
-ST = "state/fightfix.json"; START = 1796022000; EXP = 1796194800
+ST = "state/fightfix.json"; START = 1796022000; EXP = 1796626800
 s = json.load(open(ST)) if os.path.exists(ST) else {"l60": START - 3600, "a": False}
 H = {"User-Agent": "curl/8.5.0"}
 now = int(time.time())
