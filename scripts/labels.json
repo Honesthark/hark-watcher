@@ -30,5 +30,11 @@
   "0x000000000000000000000000000000000000dead": "Burn",
   "0x0000000000000000000000000000000000000000": "Mint/Burn (zero)",
   "0x53f78a071d04224b8e254e243fffc6d9f2f3fa23": "KuCoin: Hot Wallet 2",
-  "0x91d40e4818f4d4c57b4578d9eca6afc92ac8debe": "OKX 193"
+  "0x91d40e4818f4d4c57b4578d9eca6afc92ac8debe": "OKX 193",
+  "0x26deb24a2623cf54452ab5183e2c34551831d54d": "PancakeSwap: EVAA/USDT v3 pool",
+  "0x89d2ff2254a5a1a02631c07b5f84b26b246a7e87": "PancakeSwap: EVAA/USDT v2 pool",
+  "0x0f740db99137b77bba88d6e812bf05560a127ada": "PancakeSwap: EVAA/USDT v3 pool",
+  "0xccb5e080c38e4e7a1c6437db53bcbe016e45b9db": "Uniswap: EVAA/USDT pool",
+  "0x05af9d1aca046c8aaddccd8850280f48b375a133": "Uniswap: EVAA/USDT pool",
+  "0xd42e4f0c99e64c03af424b81b8b1c316a2a0143d": "PancakeSwap: EVAA/WBNB pool"
 }
