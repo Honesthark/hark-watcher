@@ -7,7 +7,9 @@ const T=[
  {sym:"AIN",chain:"bsc",addr:"0x9558a9254890B2A8B057a789F413631B9084f4a3",mexc:"AIN_USDT"},
  {sym:"Q",chain:"bsc",addr:"0xc07e1300dc138601FA6B0b59f8D0FA477e690589",mexc:"Q_USDT"},
  {sym:"BTW",chain:"bsc",addr:"0x444045B0EE1ee319A660a5E3d604CA0ffA35ACaA",mexc:"BTW_USDT"},
- {sym:"IRYS",chain:"ethereum",addr:"0x50f41F589aFACa2EF41FDF590FE7b90cD26DEe64",mexc:"IRYS_USDT"}];
+ {sym:"IRYS",chain:"ethereum",addr:"0x50f41F589aFACa2EF41FDF590FE7b90cD26DEe64",mexc:"IRYS_USDT"},
+ // EVAA added 2026-11-30 08:10 WAT (user: "just watch for onchain movements too"). BSC carries most EVAA DEX volume; TON side not covered. Higher floor: ~$40M/day DEX volume.
+ {sym:"EVAA",chain:"bsc",addr:"0xaa036928c9c0Df07d525B55ea8EE690Bb5a628C1",mexc:"EVAA_USDT",min:250000}].filter(t=>!process.env.ONLY||t.sym===process.env.ONLY);
 const RPC={bsc:["https://bsc-rpc.publicnode.com","https://bsc-mainnet.public.blastapi.io"],ethereum:["https://ethereum-rpc.publicnode.com"]};
 const MAXB={bsc:6000,ethereum:600}, CH={bsc:1000,ethereum:200};
 const MIN_USD=Number(process.env.MIN_USD||150000), MIN_MCAP=Number(process.env.MIN_MCAP||0.01);
@@ -34,7 +36,7 @@ for (const t of T){
    const fr="0x"+l.topics[1].slice(26), to="0x"+l.topics[2].slice(26);
    const amt=Number(ethers.formatUnits(l.data,dec)), usd=amt*price;
    const lf=lab(fr), lt=lab(to);
-   const big = usd>=MIN_USD || (mcap && usd/mcap>=MIN_MCAP);
+   const big = usd>=(t.min||MIN_USD) || (mcap && usd/mcap>=MIN_MCAP);
    if(!big) continue;
    const ex=s=>s?s.split(":")[0]:null;
    let kind="WHALE TRANSFER";
