@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: watcher
   cancel-in-progress: false
@@ -31,3 +32,9 @@ jobs:
           git add state
           git diff --cached --quiet || git commit -m "state"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs && git push && exit 0; echo "push failed, retry $i"; sleep $((i*10)); done; exit 1
+      - name: Chain next run
+        # 2026-11-30: GitHub's cron fired only every 5-10h since Nov 28, so each run queues the next one itself (cron stays as backup).
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watch.yml --ref main -R ${{ github.repository }} || echo "chain failed"
