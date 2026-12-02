@@ -1,0 +1,12 @@
+name: Desk scan
+on:
+  workflow_dispatch:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/desk.py
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
