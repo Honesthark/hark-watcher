@@ -445,6 +445,7 @@ def handle_rsi5():
 
 handle_rsi5()
 handle_closerev(run(["python3", "scripts/nvdaclose.py"], 60, 1))
+print(run(["python3", "scripts/desk.py"], 420, 1)[-1500:])  # 2026-12-02: Cumberland ARIA desk + Galaxy EVAA wallet exchange-deposit watch (self-sends)
 handle_signals(run(["python3", "scripts/majors.py"]))
 handle_signals(run(["python3", "scripts/nvda15.py"]))
 
