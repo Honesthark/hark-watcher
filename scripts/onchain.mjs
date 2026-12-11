@@ -11,7 +11,7 @@ const T=[
  // EVAA added 2026-11-30 08:10 WAT (user: "just watch for onchain movements too"). BSC carries most EVAA DEX volume; TON side not covered. Higher floor: ~$40M/day DEX volume.
  {sym:"EVAA",chain:"bsc",addr:"0xaa036928c9c0Df07d525B55ea8EE690Bb5a628C1",mexc:"EVAA_USDT",min:250000}].filter(t=>!process.env.ONLY||t.sym===process.env.ONLY);
 const RPC={bsc:["https://bsc-rpc.publicnode.com","https://bsc-mainnet.public.blastapi.io"],ethereum:["https://ethereum-rpc.publicnode.com"]};
-const MAXB={bsc:6000,ethereum:600}, CH={bsc:1000,ethereum:200};
+const MAXB={bsc:15000,ethereum:600}, CH={bsc:1000,ethereum:200};
 const MIN_USD=Number(process.env.MIN_USD||150000), MIN_MCAP=Number(process.env.MIN_MCAP||0.01);
 const TOPIC=ethers.id("Transfer(address,address,uint256)");
 const j=async u=>(await fetch(u,{headers:{"user-agent":"curl/8.5.0"}})).json();
