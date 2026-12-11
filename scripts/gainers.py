@@ -2,13 +2,14 @@
 # Trigger: 1h candle wicks within 3% of the 24h high (or makes it), closes red, upper wick >=40% of range, close below prior 1h low.
 # One alert per symbol per 6h. Prints ALERT lines only for new triggers, plus a WATCH line.
 import json,urllib.request,time,os
-S="state/gainers.json"; EXTRA=["AIN_USDT","EVAA_USDT"]
+S="state/gainers.json"; EXTRA=["AIN_USDT","EVAA_USDT","AT_USDT","POWER_USDT","BTW_USDT","WOO_USDT","BARD_USDT"]
 def get(u): return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={"user-agent":"curl/8.5.0"}),timeout=20))
 st=json.load(open(S)) if os.path.exists(S) else {}
 now=time.time()
 tk={x["symbol"]:x for x in get("https://contract.mexc.com/api/v1/contract/ticker")["data"]}
 cand=[s for s,x in tk.items() if s.endswith("_USDT") and float(x.get("amount24") or 0)>3e6 and float(x["riseFallRate"])>=0.15]
 cand=sorted(cand,key=lambda s:-float(tk[s]["riseFallRate"]))[:6]+[e for e in EXTRA if e in tk]
+cand=list(dict.fromkeys(cand))
 seen=[]
 for s in dict.fromkeys(cand):
     x=tk[s]; hi=float(x["high24Price"]); lo=float(x["lower24Price"]); last=float(x["lastPrice"]); f=float(x["fundingRate"])
