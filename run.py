@@ -318,6 +318,37 @@ check_trades()
 WATCH = [("AIN", "scripts/auto.py AIN"), ("Q", "scripts/auto.py Q"), ("BTW", "scripts/btw.py"), ("IRYS", "scripts/auto.py IRYS"),
          ("EVAA", "scripts/auto.py EVAA"), ("AKE", "scripts/ake.py"), ("AKE", "scripts/akefix.py"), ("AIN", "scripts/ainfix.py"), ("STRK", "scripts/strk.py"), ("CLANKER", "scripts/auto.py CLANKER"), ("KOR", "scripts/auto.py KOR"), ("BIRB", "scripts/auto.py BIRB"), ("BIRB", "scripts/birbfix.py"), ("UAI", "scripts/uaifix.py"), ("KOR", "scripts/korfix.py"), ("CLAUDIA", "scripts/claudiafix.py"), ("KOR", "scripts/korfix2.py"), ("JCT", "scripts/jctfix.py"), ("KOR", "scripts/korfix3.py"), ("NVIDIA", "scripts/nvdafix.py"), ("MSTRSTOCK", "scripts/mstrfix.py"), ("JCT", "scripts/jctfix2.py"), ("BTW", "scripts/btwfix.py"), ("AGT", "scripts/agtfix.py"), ("AKE", "scripts/akefix2.py"), ("AKE", "scripts/akefix3.py"), ("AKE", "scripts/akefix4.py"), ("AKE", "scripts/akefix5.py"), ("EVAA", "scripts/evaafix.py"), ("FIGHT", "scripts/fightfix.py"), ("BTW", "scripts/btwfix2.py"), ("EVAA", "scripts/evaafix2.py"), ("MICRON", "scripts/stk1120.py MU"), ("SEAGATE", "scripts/stk1120.py STX"), ("WDC", "scripts/stk1120.py WDC"), ("LUMENTUM", "scripts/stk1120.py LITE"), ("AMD", "scripts/stk1120.py AMD"),
          ("AIN", "scripts/wallet.py AIN"), ("BTW", "scripts/wallet.py BTW"), ("UAI", "scripts/wallet.py UAI"), ("JCT", "scripts/wallet.py JCT"), ("H", "scripts/wallet.py H")]  # whale-wallet watches added 2026-11-05
+# 2026-12-11 (user): BTW "thin float gone" alert, Nox-style. Fires when supply is hitting exchanges (whale wallet sells, or
+# exchange deposits stack to $750k+ or 3+ in 6h) AND price is near its high or stalling on heavy volume. One card per 6h.
+BF = "state/btwfloat.json"
+def btw_float_event(kind, usd_v):
+    ev = json.load(open(BF)) if os.path.exists(BF) else []
+    ev.append({"t": time.time(), "k": kind, "usd": float(usd_v)}); json.dump(ev[-200:], open(BF, "w"))
+def check_btw_float():
+    try:
+        ev = [e for e in (json.load(open(BF)) if os.path.exists(BF) else []) if e["t"] > time.time() - 6 * 3600]
+        dep = [e for e in ev if e["k"] == "DEPOSIT"]; wh = [e for e in ev if e["k"] == "WHALE"]
+        dusd = sum(e["usd"] for e in dep)
+        supply = bool(wh) or dusd >= 750000 or len(dep) >= 3
+        if not supply: return
+        g = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"user-agent": "curl/8.5.0"}), timeout=20))
+        t = g("https://contract.mexc.com/api/v1/contract/ticker?symbol=BTW_USDT")["data"]
+        px, hi = float(t["lastPrice"]), float(t["high24Price"])
+        now = int(time.time()); k = g(f"https://contract.mexc.com/api/v1/contract/kline/BTW_USDT?interval=Min60&start={now-26*3600}&end={now}")["data"]
+        am, o, c = k["amount"], k["open"], k["close"]
+        avg = sum(am[-25:-1]) / max(1, len(am[-25:-1])); lv, lchg = am[-2], (c[-2] / o[-2] - 1) * 100
+        near = px >= hi * 0.90; stall = avg > 0 and lv >= 2 * avg and abs(lchg) < 1.5
+        if not (near or stall) or not allow("btwfloat", 6): return
+        why = []
+        if wh: why.append(f"🐋 Whale wallet sold {len(wh)}x (~${sum(e['usd'] for e in wh):,.0f})")
+        if dep: why.append(f"📥 {len(dep)} exchange deposits, ~${dusd:,.0f} in 6h")
+        if near: why.append(f"📍 Price {px} is {(1-px/hi)*100:.1f}% under the 24h high {hi}")
+        if stall: why.append(f"🧱 Last 1h: {lv/avg:.1f}x normal volume but only {lchg:+.1f}%, so it's stalling")
+        send("⚠️ BTW · THIN FLOAT GONE?\n\n" + "\n".join(why) +
+             "\n\nLocked supply is reaching exchanges near the top, which is how EVAA's run ended. Not a sell signal alone: wait for a 1h close back under the breakout before any fade.")
+        json.dump(rl, open(RL, "w"))
+    except Exception as e: print("btwfloat err", e)
+
 def setups():
     for sym, script in WATCH:
         out = run(["python3"] + script.split())
@@ -335,6 +366,7 @@ def setups():
                 parts = l.split(); _, kind, w, amt, left, usd, tot = parts[:7]
                 chg, fr, st0 = (parts[7:10] + ["na", "na", "0"])[:3]
                 sell = kind == "SELL"; st0 = float(st0)
+                if sym == "BTW" and sell: btw_float_event("WHALE", usd)
                 pct = float(left) / st0 * 100 if st0 > 0 else None
                 top = f"{'🔴 SOLD' if sell else ('🟢 RECEIVED' if sym == 'STRK' else '🟢 BOUGHT')} {fmt(amt)} ${sym} · ~${float(usd):,.0f}"
                 if pct is not None: top += f"\n{bar(pct)} {pct:.0f}% of their starting {sym} left"
@@ -516,12 +548,14 @@ for j in moves.values():
     tier = "🔴 MAJOR" if pct_mcap >= 5 else "🟠 LARGE" if pct_mcap >= 2 else "🔵 NOTABLE"
     icon = {"COLD TO HOT": "🔥", "HOT TO COLD": "🧊", "EXCHANGE DEPOSIT": "📥", "EXCHANGE WITHDRAWAL": "📤"}.get(j["kind"], "🐋")
     chain = "Ethereum" if j["chain"] == "ethereum" else "BNB Chain"
+    if j["sym"] == "BTW" and j["kind"] == "EXCHANGE DEPOSIT": btw_float_event("DEPOSIT", j["usd"])
     send(card(f"{icon} {j['sym']} · {j['kind']}", f"{tier} · {chain}",
               [("💰 Size", f"${j['usd']:,.0f} ({fmt(j['amount'])})"), ("➡️ Route", f"{sh(j['from'], j.get('from_label'))} → {sh(j['to'], j.get('to_label'))}"),
                ("📊 Mcap", f"{pct_mcap:.2f}% of ${mc/1e6:.1f}M"), ("📈 24h", f"{j.get('chg24', 0):+.2f}%"),
                ("💸 Funding", f"{f:+.4f}%"), ("📂 OI", f"{oip:.0f}% of mcap")],
               READ.get(j['kind'], ''), pos, "🔗 " + txl))
 
+check_btw_float()
 json.dump(rl, open(RL, "w"))
 json.dump(trades, open(TR, "w"))
 
@@ -545,6 +579,7 @@ if not DRY:
             last_setup = time.time()
             try: setups()
             except Exception as e: print("setups err", e)
+            check_btw_float()
         check_trades()
         json.dump(trades, open(TR, "w"))
 print("done")
