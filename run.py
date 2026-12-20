@@ -372,7 +372,7 @@ def setups():
                 if pct is not None: top += f"\n{bar(pct)} {pct:.0f}% of their starting {sym} left"
                 whale.append(top + "\n\n" + card(f"🐋 {sym} · WHALE {kind} {'🔴' if sell else '🟢'}", f"{w[:6]}…{w[-4:]}",
                           [("💰 Moved", f"{fmt(amt)} {sym} (~${float(usd):,.0f})"), ("👛 Left", fmt(left) + (f" ({pct:.0f}% of start)" if pct is not None else "")),
-                           *([("📦 13 wallets", f"{float(tot)/1e9:.2f}B ({float(tot)/1e9:.1f}% supply)")] if sym == "AKE" else []), ("💲 Now", live),
+                           *([("📦 15 wallets", f"{float(tot)/1e9:.2f}B ({float(tot)/1e9:.1f}% supply)")] if sym == "AKE" else []), ("💲 Now", live),
                            ("📈 24h", f"{chg}%"), ("💸 Funding", f"{fr}%" + (" 🔥 crowded shorts" if fr != "na" and float(fr) < -0.1 else ""))],
                           risk=("🔓 A JCT unlock wallet moved: vesting has started. Watch for exchange deposits." if sym == "JCT" else "More supply can hit the market. Watch the short setups.") if sell else ("Wallet refilled: it sent 30M to Bybit on Nov 4, so another deposit may follow." if sym == "STRK" else ""),
                           tail=f"🔗 https://{'etherscan.io' if sym in ('STRK', 'JCT', 'H') else 'bscscan.com'}/address/{w}"))
