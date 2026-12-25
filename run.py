@@ -317,7 +317,7 @@ check_trades()
 # ---- setup watchers ----
 # All setup levels follow price (scripts/autolv.py, 2026-11-04). auto.py SYM = levels only; ake/btw/strk add their extras.
 WATCH = [("AIN", "scripts/auto.py AIN"), ("Q", "scripts/auto.py Q"), ("BTW", "scripts/btw.py"), ("IRYS", "scripts/auto.py IRYS"),
-         ("EVAA", "scripts/auto.py EVAA"), ("AKE", "scripts/ake.py"), ("AKE", "scripts/akefix.py"), ("AIN", "scripts/ainfix.py"), ("STRK", "scripts/strk.py"), ("CLANKER", "scripts/auto.py CLANKER"), ("KOR", "scripts/auto.py KOR"), ("BIRB", "scripts/auto.py BIRB"), ("BIRB", "scripts/birbfix.py"), ("UAI", "scripts/uaifix.py"), ("KOR", "scripts/korfix.py"), ("CLAUDIA", "scripts/claudiafix.py"), ("KOR", "scripts/korfix2.py"), ("JCT", "scripts/jctfix.py"), ("KOR", "scripts/korfix3.py"), ("NVIDIA", "scripts/nvdafix.py"), ("MSTRSTOCK", "scripts/mstrfix.py"), ("JCT", "scripts/jctfix2.py"), ("BTW", "scripts/btwfix.py"), ("AGT", "scripts/agtfix.py"), ("AKE", "scripts/akefix2.py"), ("AKE", "scripts/akefix3.py"), ("AKE", "scripts/akefix4.py"), ("AKE", "scripts/akefix5.py"), ("EVAA", "scripts/evaafix.py"), ("FIGHT", "scripts/fightfix.py"), ("BTW", "scripts/btwfix2.py"), ("EVAA", "scripts/evaafix2.py"), ("BTW", "scripts/btwfix3.py"), ("MICRON", "scripts/stk1120.py MU"), ("SEAGATE", "scripts/stk1120.py STX"), ("WDC", "scripts/stk1120.py WDC"), ("LUMENTUM", "scripts/stk1120.py LITE"), ("AMD", "scripts/stk1120.py AMD"),
+         ("EVAA", "scripts/auto.py EVAA"), ("AKE", "scripts/ake.py"), ("AKE", "scripts/akefix.py"), ("AIN", "scripts/ainfix.py"), ("STRK", "scripts/strk.py"), ("CLANKER", "scripts/auto.py CLANKER"), ("KOR", "scripts/auto.py KOR"), ("BIRB", "scripts/auto.py BIRB"), ("BIRB", "scripts/birbfix.py"), ("UAI", "scripts/uaifix.py"), ("KOR", "scripts/korfix.py"), ("CLAUDIA", "scripts/claudiafix.py"), ("KOR", "scripts/korfix2.py"), ("JCT", "scripts/jctfix.py"), ("KOR", "scripts/korfix3.py"), ("NVIDIA", "scripts/nvdafix.py"), ("MSTRSTOCK", "scripts/mstrfix.py"), ("JCT", "scripts/jctfix2.py"), ("BTW", "scripts/btwfix.py"), ("AGT", "scripts/agtfix.py"), ("AKE", "scripts/akefix2.py"), ("AKE", "scripts/akefix3.py"), ("AKE", "scripts/akefix4.py"), ("AKE", "scripts/akefix5.py"), ("EVAA", "scripts/evaafix.py"), ("FIGHT", "scripts/fightfix.py"), ("BTW", "scripts/btwfix2.py"), ("EVAA", "scripts/evaafix2.py"), ("BTW", "scripts/btwfix3.py"), ("LASTWIN", "scripts/lastwinfix.py"), ("MICRON", "scripts/stk1120.py MU"), ("SEAGATE", "scripts/stk1120.py STX"), ("WDC", "scripts/stk1120.py WDC"), ("LUMENTUM", "scripts/stk1120.py LITE"), ("AMD", "scripts/stk1120.py AMD"),
          ("AIN", "scripts/wallet.py AIN"), ("BTW", "scripts/wallet.py BTW"), ("UAI", "scripts/wallet.py UAI"), ("JCT", "scripts/wallet.py JCT"), ("H", "scripts/wallet.py H")]  # whale-wallet watches added 2026-11-05
 # 2026-12-11 (user): BTW "thin float gone" alert, Nox-style. Fires when supply is hitting exchanges (whale wallet sells, or
 # exchange deposits stack to $750k+ or 3+ in 6h) AND price is near its high or stalling on heavy volume. One card per 6h.
@@ -353,6 +353,9 @@ def check_btw_float():
 def setups():
     for sym, script in WATCH:
         out = run(["python3"] + script.split())
+        _sm = re.search(r"^SYM (\S+)", out, re.M)   # 2026-12-25: scripts that pick their own coin (lastwinfix.py)
+        if _sm: sym = _sm.group(1)
+        elif sym == "LASTWIN": continue
         live = next((l.split()[1] for l in out.splitlines() if l.startswith("live ")), "?")
         check_missed(sym, script, live)
         whale = []
