@@ -510,6 +510,21 @@ for l in run(["python3", "scripts/gainers.py"]).splitlines():
     except Exception as e:
         print("gainer parse", e, l)
 
+
+# ---- Upbit KRW listing notices (2026-12-29, user request) ----
+def handle_upbit():
+    for l in run(["python3", "scripts/upbit.py"], 40, 1).splitlines():
+        if not l.startswith("UPBIT\t"): continue
+        try:
+            _, syms, nid, kst, title, px = l.split("\t", 5)
+            send(f"🇰🇷 UPBIT KRW LISTING · {syms}\n{LINE}\n{title}\n🕒 {kst} KST\n💲 MEXC perp at notice: {px}\n🔗 https://upbit.com/service_center/notice?id={nid}\n{LINE}\n"
+                 "Long plan (backtested): don't buy the first candle. Wait for a 25-30% drop from the post-news top, "
+                 "buy there, stop 5% below entry, sell half at +20% and move stop to entry, close the rest the same day.\n"
+                 "Short fade: backtest was break-even, so skip it or go tiny at 2x.\nNot advice. Fast wicks slip stops.")
+        except Exception as e: print("upbit", e, l)
+
+handle_upbit()
+
 # ---- breaking news (Watcher Guru feed, 2026-11-07) ----
 NEWSICON = {"NVDA": "🟩", "BTC/ETH": "🟠", "EXCHANGE": "🏦", "COINS": "🪙", "MACRO": "🏛"}
 for l in run(["python3", "scripts/news.py"], 60, 1).splitlines():
@@ -573,6 +588,7 @@ if not DRY:
         time.sleep(60)
         handle_signals(run(["python3", "scripts/nvda15.py"], 60, 1))
         handle_rsi5()
+        handle_upbit()
         # 2026-11-11 (user): 1h breakout signals arrived ~45 min late because majors.py only ran at job start. Now checked right after each 1h close.
         if time.time() // 3600 != last_major // 3600 and time.time() % 3600 > 45:
             last_major = time.time()
