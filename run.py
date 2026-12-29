@@ -516,8 +516,8 @@ def handle_upbit():
     for l in run(["python3", "scripts/upbit.py"], 40, 1).splitlines():
         if not l.startswith("UPBIT\t"): continue
         try:
-            _, syms, nid, kst, title, px = l.split("\t", 5)
-            send(f"🇰🇷 UPBIT KRW LISTING · {syms}\n{LINE}\n{title}\n🕒 {kst} KST\n💲 MEXC perp at notice: {px}\n🔗 https://upbit.com/service_center/notice?id={nid}\n{LINE}\n"
+            _, syms, pid, title, link, px = l.split("\t", 5)
+            send(f"🇰🇷 UPBIT KRW LISTING · {syms}\n{LINE}\n{title}\n💲 MEXC perp now: {px}\n🔗 {link or 'https://t.me/NewListingsFeed/' + pid}\n{LINE}\n"
                  "Long plan (backtested): don't buy the first candle. Wait for a 25-30% drop from the post-news top, "
                  "buy there, stop 5% below entry, sell half at +20% and move stop to entry, close the rest the same day.\n"
                  "Short fade: backtest was break-even, so skip it or go tiny at 2x.\nNot advice. Fast wicks slip stops.")
