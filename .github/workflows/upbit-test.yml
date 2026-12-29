@@ -1,8 +1,0 @@
-name: Upbit reach test
-on: workflow_dispatch
-jobs:
-  t:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 -c "import urllib.request,json;r=urllib.request.Request('https://api-manager.upbit.com/api/v1/announcements?os=web&page=1&per_page=5&category=trade',headers={'User-Agent':'Mozilla/5.0 Chrome/124','Origin':'https://upbit.com','Referer':'https://upbit.com/'});d=json.load(urllib.request.urlopen(r,timeout=15));print('REACH_OK',[n['id'] for n in d['data']['notices']])"
