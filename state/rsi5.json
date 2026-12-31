@@ -1,1 +1,1 @@
-{"BTC": {"last": 1798736400, "open": {"bet": "UP", "entry": 49249.1, "exp": 1798737000, "t": 1798735200}, "run": 4, "paused": 0}, "ETH": {"last": 1798736400, "open": null, "run": 1, "paused": 1798586400}}
+{"BTC": {"last": 1798739400, "open": null, "run": 5, "paused": 0}, "ETH": {"last": 1798739400, "open": {"bet": "UP", "entry": 1582.37, "exp": 1798740300, "t": 1798738500}, "run": 1, "paused": 1798586400}}
